@@ -1,20 +1,7 @@
 name: Cd-Frontend
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "frontend/**"
-      - ".github/workflows/cd-frontend.yml"
-  pull_request:
-    types:
-      - closed
-    branches:
-      - dev
-    paths:
-      - "frontend/**"
-      - ".github/workflows/cd-frontend.yml"
+  workflow_dispatch:
 
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
@@ -67,7 +54,6 @@ jobs:
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
   deploy:
-    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     needs: build-and-push
     steps:
@@ -234,7 +220,7 @@ jobs:
 
             echo "Target states: $STATES"
 
-            if echo "$STATES" | tr '\t' '\n' | grep -vq healthy; then
+            if echo "$STATES" | tr '\t' '\n' | grep -vqx healthy; then
               sleep 5
             else
               echo "All targets are healthy."
@@ -281,7 +267,7 @@ jobs:
 
             echo "[$i] Target states: $STATES"
 
-            if echo "$STATES" | tr '\t' '\n' | grep -qv healthy; then
+            if echo "$STATES" | tr '\t' '\n' | grep -qvx healthy; then
               OK_COUNT=0
             else
               OK_COUNT=$((OK_COUNT+1))

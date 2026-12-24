@@ -1,20 +1,7 @@
 name: Cd-Backend
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "backend/**"
-      - ".github/workflows/cd-backend.yml"
-  pull_request:
-    types:
-      - closed
-    branches:
-      - dev
-    paths:
-      - "backend/**"
-      - ".github/workflows/cd-backend.yml"
+  workflow_dispatch:
 
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
@@ -245,7 +232,7 @@ jobs:
 
             echo "Target states: $STATES"
 
-            if echo "$STATES" | tr '\t' '\n' | grep -vq healthy; then
+            if echo "$STATES" | tr '\t' '\n' | grep -vqx healthy; then
               sleep 5
             else
               echo "All targets are healthy."
@@ -298,7 +285,7 @@ jobs:
 
             echo "[$i] Target states: $STATES"
 
-            if echo "$STATES" | tr '\t' '\n' | grep -qv healthy; then
+            if echo "$STATES" | tr '\t' '\n' | grep -qvx healthy; then
               OK_COUNT=0
             else
               OK_COUNT=$((OK_COUNT+1))
