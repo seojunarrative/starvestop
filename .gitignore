@@ -41,3 +41,6 @@ out/
 
 ### fcm secret file ###
 *firebase-adminsdk*.json
+
+### local docs ###
+/docs/
